@@ -1,4 +1,4 @@
-/* Littlefs harness: one fresh RAM filesystem per libFuzzer testcase. */
+/* Littlefs harness: AFL++ runs one testcase per process. */
 #include "lfs.h"
 #include "bd/lfs_rambd.h"
 #include <stdint.h>
@@ -75,29 +75,28 @@ cleanup:
     return result;
 }
 
-int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
+static int run_input(const uint8_t *data, size_t size) {
     int result = run_case(data, size);
     if (result < 0) abort();
     return 0;
 }
 
-#ifdef LITTLEFS_STANDALONE
-static int replay(const char *path) {
+int main(int argc, char **argv) {
+    if (argc > 2) {
+        fprintf(stderr, "usage: %s [input-file]\n", argv[0]);
+        return 2;
+    }
+
     uint8_t data[INPUT_LIMIT + 1];
-    FILE *in = fopen(path, "rb");
-    if (!in) { perror(path); return 2; }
+    FILE *in = stdin;
+    if (argc == 2) {
+        in = fopen(argv[1], "rb");
+        if (!in) { perror(argv[1]); return 2; }
+    }
+
     size_t size = fread(data, 1, sizeof(data), in);
     int failed = ferror(in);
-    if (fclose(in) || failed) return 2;
-    return LLVMFuzzerTestOneInput(data, size);
+    if (in != stdin && fclose(in)) return 2;
+    if (failed) return 2;
+    return run_input(data, size);
 }
-
-int main(int argc, char **argv) {
-    if (argc > 1) {
-        for (int i = 1; i < argc; ++i) if (replay(argv[i])) return 2;
-        return 0;
-    }
-    fprintf(stderr, "usage: %s input-file [input-file ...]\n", argv[0]);
-    return 2;
-}
-#endif
