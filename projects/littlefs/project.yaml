@@ -1,0 +1,9 @@
+homepage: "https://github.com/littlefs-project/littlefs"
+main_repo: "https://github.com/littlefs-project/littlefs.git"
+language: c
+# Add primary_contact before submitting this project for upstream OSS-Fuzz onboarding.
+sanitizers:
+  - address
+  - undefined
+fuzzing_engines:
+  - libfuzzer
