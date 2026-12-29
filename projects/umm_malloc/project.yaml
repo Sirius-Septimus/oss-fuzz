@@ -1,0 +1,11 @@
+homepage: "https://github.com/rhempel/umm_malloc"
+language: c
+main_repo: "https://github.com/rhempel/umm_malloc.git"
+base_os_version: ubuntu-24-04
+
+fuzzing_engines:
+  - libfuzzer
+
+sanitizers:
+  - address
+  - undefined
