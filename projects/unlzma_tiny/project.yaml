@@ -1,0 +1,9 @@
+base_os_version: ubuntu-24-04
+homepage: "https://github.com/j-d-r/unlzma_tiny"
+main_repo: "https://github.com/j-d-r/unlzma_tiny.git"
+language: c
+fuzzing_engines:
+  - libfuzzer
+sanitizers:
+  - address
+  - undefined
